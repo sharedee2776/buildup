@@ -1,6 +1,6 @@
 /* End-to-end test for BuildUp Phase 1 (buildup-ftue.html) via jsdom.
    Drives real user flows: onboarding, calibration, Home, mission player,
-   all 3 missions, completion/unlock/XP/badges, journey/badges views,
+   all 6 missions, completion/unlock/XP/badges, journey/badges views,
    grown-up sheet, persistence/reload, calibration-skip, back-nav, resume,
    animated journey, wrong-answer retry, reflect free-text, replay (no double XP). */
 const { JSDOM } = require("jsdom");
@@ -11,7 +11,7 @@ const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const SCRIPT = HTML.match(/<script>([\s\S]*)<\/script>/)[1];
 // pull the pure-data mission defs out of the app source so the test can solve sorts
 const defsSlice = SCRIPT.slice(SCRIPT.indexOf("var M1 = {"), SCRIPT.indexOf("var MISSIONS ="));
-const defs = new Function(defsSlice + "\n return {M1:M1,M2:M2,M3:M3};")();
+const defs = new Function(defsSlice + "\n return {M1:M1,M2:M2,M3:M3,M4:M4,M5:M5,M6:M6};")();
 
 let PASS = 0, FAIL = 0;
 const fails = [];
@@ -133,7 +133,7 @@ async function onboard(doc, dom, { age = "creator", name = "Tobi", skipName = fa
 
 (async () => {
   // ============ Scenario A: full path, no calibration skip ============
-  console.log("Scenario A — full onboarding + all 3 missions");
+  console.log("Scenario A — full onboarding + all 6 missions");
   const storeA = makeStore();
   let domA = boot(storeA, true);
   await delay(30);
@@ -188,11 +188,14 @@ async function onboard(doc, dom, { age = "creator", name = "Tobi", skipName = fa
 
   [...dA.querySelectorAll(".nav button")].find(x => x.dataset.go === "journey").click(); await delay(10);
   const rows = [...dA.querySelectorAll(".mitem")];
-  ok(rows.length === 4, "A: journey lists 4 World-1 missions");
+  ok(rows.length === 6, "A: journey lists 6 missions across both worlds");
   ok(/✓ Done/.test(rows[0].textContent), "A: journey — M1 Done");
   ok(/Ready/.test(rows[1].textContent), "A: journey — M2 Ready (unlocked)");
   ok(/Locked/.test(rows[2].textContent), "A: journey — M3 Locked");
   ok(/Locked/.test(rows[3].textContent), "A: journey — M4 Locked");
+  ok(/Locked/.test(rows[4].textContent) && /Locked/.test(rows[5].textContent), "A: World 2 locked until M4 complete");
+  rows[4].click(); await delay(5);
+  ok(!!a(".mlist"), "A: locked future mission cannot be opened");
 
   [...dA.querySelectorAll(".nav button")].find(x => x.dataset.go === "badges").click(); await delay(10);
   const bcards = [...dA.querySelectorAll(".bcard")];
@@ -223,12 +226,12 @@ async function onboard(doc, dom, { age = "creator", name = "Tobi", skipName = fa
   await playMission(domA, defs.M3, "first");
   ok(/Badge earned: Secret Keeper/.test(ftext(dA)), "A: M3 badge on complete");
   a("#cHome").click(); await delay(10);
-  ok(/More on the way/.test(a(".next").textContent), "A: all built missions done -> 'More on the way' card");
-  ok(/Replay Protect Your Secret/.test(a("#startM").textContent), "A: caught-up card offers replay of last mission");
+  ok(/Meet Your AI Robot/.test(a(".next").textContent), "A: M4 unlocked after M3");
   ok(/50 \/ 100/.test(a(".xpwrap").textContent) && /Level 2/.test(ftext(dA)), "A: XP = 150 (shows 50/100, Level 2)");
 
-  a("#startM").click(); await delay(10);
-  ok(/Mission 3/.test(a(".beat h2").textContent), "A: replay opens M3");
+  a('[data-go="journey"]').click(); await delay(5);
+  a('[data-m="m3"]').click(); await delay(10);
+  ok(/Mission 3/.test(a(".beat h2").textContent), "A: replay opens M3 from journey");
   await playMission(domA, defs.M3, "first");
   a("#cHome").click(); await delay(10);
   ok(/50 \/ 100/.test(a(".xpwrap").textContent), "A: replay did not re-award XP (still 150)");
@@ -243,7 +246,7 @@ async function onboard(doc, dom, { age = "creator", name = "Tobi", skipName = fa
   let dA2 = domA2.window.document;
   ok(!!dA2.querySelector(".home"), "A(reload): boots straight to Home");
   ok(/Hi, Tobi/.test(ftext(dA2)), "A(reload): name preserved");
-  ok(/More on the way/.test(dA2.querySelector(".next").textContent), "A(reload): completion state preserved");
+  ok(/Meet Your AI Robot/.test(dA2.querySelector(".next").textContent), "A(reload): completion and unlock state preserved");
   ok(/50 \/ 100/.test(dA2.querySelector(".xpwrap").textContent), "A(reload): XP preserved");
 
   // ============ Scenario B: calibration skip + back-nav + resume ============
@@ -335,6 +338,72 @@ async function onboard(doc, dom, { age = "creator", name = "Tobi", skipName = fa
   ok(/first name only/.test(dD.querySelector("#shBody").textContent), "D: data-minimisation copy present");
   dD.querySelector("#shClose").click(); await delay(5);
   ok(dD.querySelector("#overlay").hidden, "D: sheet closes");
+
+
+  // ============ Scenario E: upgrade existing release state, all age tracks ============
+  console.log("Scenario E — existing learner upgrade and AI curriculum");
+  const legacy = {onboarded:true, profile:{name:"Returning learner", ageBand:"creator", calib:3},
+    xp:150, streak:4, lastDay:new Date().toISOString().slice(0,10),
+    missions:{m1:{status:"done",beat:8,everDone:true},m2:{status:"done",beat:8,everDone:true},m3:{status:"done",beat:8,everDone:true}},
+    badges:["digital-explorer","internet-detective","secret-keeper"],reflections:[{m:"m3",choice:"I learned something new",note:"",day:"2026-09-10"}]};
+  const readState = store => JSON.parse(store.getItem("buildup.v1"));
+  for (const age of ["explorer","creator","builder"]){
+    const store = makeStore();
+    const old = JSON.parse(JSON.stringify(legacy)); old.profile.ageBand = age;
+    store.setItem("buildup.v1",JSON.stringify(old));
+    let dom = boot(store,true); await delay(20);
+    let doc = dom.window.document;
+    const q = sel => doc.querySelector(sel);
+    const state = readState(store);
+    ok(state.xp === 150 && state.streak === 4 && JSON.stringify(state.badges)===JSON.stringify(old.badges), age+": preserves old XP, streak, badges");
+    ok(JSON.stringify(state.profile)===JSON.stringify(old.profile) && JSON.stringify(state.reflections)===JSON.stringify(old.reflections), age+": preserves profile/reflections");
+    ok(JSON.stringify(state.missions.m1)===JSON.stringify(old.missions.m1) && JSON.stringify(state.missions.m2)===JSON.stringify(old.missions.m2) && JSON.stringify(state.missions.m3)===JSON.stringify(old.missions.m3), age+": preserves prior mission records");
+    ok(state.missions.m4.status==="available" && !state.missions.m5 && !state.missions.m6, age+": only Mission 4 auto-unlocked");
+    ok(/Meet Your AI Robot/.test(q(".next").textContent),age+": Home opens on next lesson");
+    for (let n=4;n<=6;n++){
+      q("#startM").click(); await delay(5);
+      const m = defs["M"+n], active = m.beats.filter(b=>!b.ages || b.ages.includes(age));
+      ok(q(".beat h2").textContent.includes(m.title), age+": opens Mission "+n);
+      ok(q(".mptop").textContent.includes("1/"+active.length), age+": correct age-specific beat count for M"+n);
+      ok(!/skipped the warm-up/.test(ftext(doc)),age+": existing calibration does not skip AI safety beats");
+      if(n===4){
+        await stepForward(dom,m,"first");
+        await stepForward(dom,m,"first");
+        const saved=readState(store).missions.m4.beat;
+        dom.window.close();
+        dom=boot(store,true); await delay(20); doc=dom.window.document;
+        ok(/Continue Mission/.test(q("#startM").textContent),age+": AI mission resumes after reload");
+        q("#startM").click(); await delay(5);
+        ok(q(".mptop").textContent.includes((saved+1)+"/"+active.length),age+": saved beat preserved");
+      }
+      await playMission(dom,m,"first");
+      ok(/Mission complete/.test(ftext(doc)),age+": completes M"+n);
+      ok(readState(store).xp===n*50 && readState(store).badges.includes(m.badge),age+": earns correct XP and badge for M"+n);
+      q("#cHome").click(); await delay(5);
+      if(n<6) ok(readState(store).missions["m"+(n+1)].status==="available",age+": unlocks only next mission after M"+n);
+      if(n===4) ok(q(".world.done small").textContent==="Digital" && q(".world.now small").textContent==="AI",age+": World 2 becomes current");
+    }
+    ok(/More on the way/.test(q(".next").textContent),age+": caught up after M6");
+    ok(q(".world.done:nth-child(2) small").textContent==="AI",age+": AI world complete");
+    ok(readState(store).reflections.length===4,age+": new reflections appended; old preserved");
+    q("#startM").click(); await delay(5); await playMission(dom,defs.M6,"first");
+    ok(/Already earned/.test(ftext(doc)) && readState(store).xp===300 && readState(store).badges.length===6, age+": replay does not reward twice and UI says so");
+    dom.window.close();
+  }
+  // Old saved state during a replay of a previously completed M3.
+  const replayStore=makeStore(); const replay=JSON.parse(JSON.stringify(legacy));
+  replay.missions.m3={status:"in_progress",beat:2,everDone:true};
+  replayStore.setItem("buildup.v1",JSON.stringify(replay));
+  const replayDom=boot(replayStore,true); await delay(20);
+  ok(/Meet Your AI Robot/.test(replayDom.window.document.querySelector(".next").textContent), "legacy replay: new mission unlocks without replay completion");
+  ok(readState(replayStore).missions.m3.beat===2 && readState(replayStore).xp===150, "legacy replay: saved replay position and XP preserved");
+  replayDom.window.close();
+  // Check all choose/sort answers and labels are data-safe and well-formed.
+  for(const m of [defs.M4,defs.M5,defs.M6]){
+    ok(m.beats.filter(b=>b.type==="choose").every(b=>b.options.every(o=>typeof o[1]==="boolean") && b.options.filter(o=>o[1]).length===1),m.id+": exactly one correct option per choose beat");
+    ok(m.beats.filter(b=>b.type==="sort").every(b=>b.items.every(x=>["a","b"].includes(x[1]))),m.id+": sort categories are valid");
+    ok(m.beats.filter(b=>b.type==="reflect").every(b=>b.options.every(x=>typeof x==="string" && x.length>1)),m.id+": reflection labels are complete");
+  }
 
   console.log("\n" + "=".repeat(50));
   console.log("PASS " + PASS + "   FAIL " + FAIL);

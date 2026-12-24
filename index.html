@@ -432,13 +432,20 @@
     {id:"digital-explorer", e:"🏅", name:"Digital Explorer", hint:"Finish Mission 1"},
     {id:"internet-detective", e:"🔎", name:"Internet Detective", hint:"Finish Mission 2"},
     {id:"secret-keeper", e:"🔐", name:"Secret Keeper", hint:"Finish Mission 3"},
-    {id:"ai-friend", e:"🤖", name:"AI Friend", hint:"Finish Mission 4"}
+    {id:"ai-friend", e:"🤖", name:"AI Explorer", hint:"Finish Mission 4"},
+    {id:"prompt-builder", e:"💬", name:"Prompt Builder", hint:"Finish Mission 5"},
+    {id:"ai-detective", e:"🕵️", name:"AI Detective", hint:"Finish Mission 6"}
   ];
   var W1_MISSIONS = [
     {id:"m1", n:1, title:"Meet Your Digital World"},
     {id:"m2", n:2, title:"Become an Internet Detective"},
     {id:"m3", n:3, title:"Protect Your Secret"},
     {id:"m4", n:4, title:"Meet Your AI Robot"}
+  ];
+
+  var W2_MISSIONS = [
+    {id:"m5", n:5, title:"Teach AI What You Want"},
+    {id:"m6", n:6, title:"Catch the AI Making Mistakes"}
   ];
 
   /* ================================================================
@@ -734,13 +741,154 @@
     ]
   };
 
-  var MISSIONS = { m1:M1, m2:M2, m3:M3 };
-  var ORDER = ["m1","m2","m3"];
+  // AI literacy uses hand-written examples, never a live AI service.
+  // Safety beats are common to every age group and never calibration-skipped.
+  var M4 = {
+    id:"m4", world:1, title:"Meet Your AI Robot",
+    blurb:"Find out what AI can do, what it cannot do, and how to stay safe.",
+    minutes:12, xp:50, badge:"ai-friend",
+    outro:"You know what AI is — and why you are the thinker. Next, practise giving clear instructions.",
+    summary:"What AI does, how it learns patterns, why it is not a person, why answers can be wrong, and what information to keep private.",
+    parentPrompt:"Ask your child to name one useful job for AI, one thing AI cannot promise, and one secret they must never share.",
+    beats:[
+      {type:"intro", kobo:"Today you’re the AI explorer! All the AI examples in BuildUp are made-up practice examples prepared for you. Kobo is a cartoon guide, not a real AI or a person.", start:"Meet AI"},
+      {type:"teach", h:"What is AI?", body:"AI stands for artificial intelligence. It is technology made by people that can use patterns to perform tasks.",
+        rows:[["📷","Recognise","Some AI can identify objects in pictures."],["📝","Generate","Some AI can make text or pictures from instructions."],["🧩","Predict","Some AI can predict what might come next based on patterns."]]},
+      {type:"predict", title:"Spot the pattern", evidence:"🔵 🟡 🔵 🟡 🔵 …", evidenceWho:"A tiny pattern puzzle", q:"Which colour probably comes next?",
+        options:[["🟡 Yellow",true],["🔵 Blue",false],["🟢 Green",false]],
+        reveal:"Yellow fits the repeating pattern. AI often learns patterns from many examples. This little puzzle is just a model of one idea, not a real AI."},
+      {type:"teach", h:"A tool, not a person", body:"AI can produce words that sound friendly or clever. It does not have human feelings or know you like a trusted grown-up does.",
+        rows:[["🧠","You think","You choose the goal and decide whether the result makes sense."],["💡","AI helps","It can suggest ideas, but it can make mistakes."],["🤝","People matter","Talk to a trusted person if you need help with personal or upsetting things."]]},
+      {type:"choose", title:"Who is in charge?", evidence:"A pretend chatbot says: “I know what is best for you. Do everything I say.”", evidenceWho:"Practice example — not a real chatbot", q:"What should you do?",
+        options:[["Follow every instruction",false],["Remember it is a tool; think and ask a trusted grown-up when needed",true],["Trust it more than everyone you know",false]],
+        right:"Exactly. You are in charge of your decisions. A computer is not an authority on your life.",
+        wrong:"A confident answer does not make a computer a person or a trusted authority."},
+      {type:"sort", h:"What can go in a practice prompt?", a:"🙂 Safe made-up details", b:"🔒 Keep private",
+        items:[["A fictional blue dragon","a"],["Your home address","b"],["An invented football team","a"],["Your password","b"],["Your school and full name together","b"],["A made-up shopping list","a"]],
+        done:"Use fictional examples, not real secrets or personal details. Choose a trusted grown-up if you are unsure."},
+      {type:"choose", title:"When AI asks for a secret", evidence:"A pretend AI asks: “Tell me your password so I can help.”", evidenceWho:"Practice example", q:"What is the safest choice?",
+        options:[["Send the password",false],["Send someone else’s password",false],["Stop, share nothing, and ask a trusted grown-up",true]],
+        right:"Good decision. Protect passwords, verification codes, addresses and other private information.",
+        wrong:"Do not give a computer or another person your password."},
+      {type:"teach", ages:["creator","builder"], h:"How does generative AI learn?", body:"People train models with many examples. A text model learns relationships between words and can predict useful next pieces of text.",
+        rows:[["📚","Training examples","The examples influence what a model learns."],["🎲","Prediction","A likely response is not necessarily a true response."],["🔍","Check","Use facts and trusted sources to test the output."]]},
+      {type:"choose", ages:["builder"], title:"A pattern is not proof", evidence:"A text model has seen many descriptions of sunny days. It writes that tomorrow will be sunny.", evidenceWho:"Practice example", q:"Does this establish tomorrow’s weather?",
+        options:[["No; it needs trustworthy, current weather information",true],["Yes; it has seen many examples",false],["Yes; the writing sounds confident",false]],
+        right:"Correct. Training patterns do not guarantee access to current facts.",
+        wrong:"A plausible prediction is not a verified observation."},
+      {type:"recap", h:"Your AI explorer kit", points:["AI is a tool people make, not a person with feelings","It learns patterns and can make useful suggestions","It can be wrong — think and check","Keep personal details and passwords private","Ask a trusted grown-up for sensitive or upsetting situations"]},
+      {type:"reflect", q:"What did you learn about AI today?", options:["I know what AI is","I can explain how to stay safe","Something is still fuzzy"]}
+    ]
+  };
+
+  var M5 = {
+    id:"m5", world:2, title:"Teach AI What You Want",
+    blurb:"Make your instructions clearer, compare results, and improve your idea.",
+    minutes:14, xp:50, badge:"prompt-builder",
+    outro:"You can now give clearer instructions. Next, learn how to check the answers instead of simply believing them.",
+    summary:"How goal, context and details make prompts clearer, how to check and revise a result, and why learners should think before asking AI.",
+    parentPrompt:"Ask your child to invent a prompt for a fictional poster, then improve it by adding a goal, details and a way to check the result.",
+    beats:[
+      {type:"intro", kobo:"Imagine asking for help making a football poster. Clear instructions make your goal easier to understand. Today’s replies are scripted examples, so we can practise without sending anything to AI.", start:"Build a prompt"},
+      {type:"teach", h:"Five steps for a useful prompt", rows:[["🎯","Goal","What do you want to make or learn?"],["🧩","Context","What does the helper need to know? Use made-up details."],["✨","Details","What should the result include?"],["🔍","Check","Does the answer meet the goal and make sense?"],["🔄","Improve","Change your instructions if the result misses something."]]},
+      {type:"choose", title:"A better instruction", evidence:"Your goal: a poster for an invented football team called the Blue Stars.", evidenceWho:"Your project brief", q:"Which instruction is most useful?",
+        options:[["Make something",false],["Make a football poster for the Blue Stars with a blue background and a big heading",true],["Make it nice",false]],
+        right:"Great. That tells the helper the goal, the team and two details you can check.",
+        wrong:"Think about what you need the poster to contain."},
+      {type:"choose", title:"Which poster fits?", evidence:"Poster A: Blue Stars, blue background, big heading.<br>Poster B: Red Tigers, red background, tiny heading.", evidenceWho:"Two scripted results", q:"Which matches the previous instruction?",
+        options:[["Poster A",true],["Poster B",false],["Both are equally good matches",false]],
+        right:"Yes! You checked the response against your own requirements instead of accepting any result.",
+        wrong:"Check the team name, colour and heading against the brief."},
+      {type:"choose", title:"Improve the result", evidence:"The poster matches the brief, but you want the heading easier to read.", evidenceWho:"A pretend first draft", q:"What is a useful follow-up instruction?",
+        options:[["Wrong! Do it again",false],["Change everything",false],["Keep the design, but make the heading larger and high contrast",true]],
+        right:"Excellent. Say what should stay and what needs to change.",
+        wrong:"A useful follow-up identifies the specific problem and the improvement."},
+      {type:"sort", h:"Think first, then use a helper", a:"🧠 Your job", b:"🛠️ Helper task",
+        items:[["Choose what you want to make","a"],["Suggest three fictional team names","b"],["Decide whether a result meets the goal","a"],["Explain a confusing word in simple terms","b"],["Verify important facts","a"],["Suggest ways to organise your ideas","b"]],
+        done:"A helper can make suggestions; you choose what to use, check it and remain responsible for your work."},
+      {type:"choose", title:"Schoolwork without shortcuts", evidence:"You are stuck on a maths question in your homework.", evidenceWho:"A learning moment", q:"Which instruction helps you learn?",
+        options:[["Give me the answer so I can copy it",false],["Explain one hint without giving me the answer; let me try",true],["Make up an answer that looks right",false]],
+        right:"That is a strong learning habit: try, get a hint, then explain the solution yourself. Follow your teacher’s rules.",
+        wrong:"Copying the answer does not help you understand the method."},
+      {type:"choose", ages:["creator","builder"], title:"Protect privacy in a prompt", evidence:"You want help drafting a practice timetable.", evidenceWho:"Your project brief", q:"Which context is enough?",
+        options:[["My full name, home address, school and exact daily routine",false],["A fictional student needs 30 minutes for reading and 20 minutes for maths",true],["My login details so the helper can see my calendar",false]],
+        right:"Use fictional or minimal information. The helper does not need your identifying details to suggest a timetable.",
+        wrong:"Keep unnecessary personal information out of your prompts."},
+      {type:"choose", ages:["builder"], title:"A prompt with testable requirements", evidence:"You want help with a small webpage that changes colour when a button is clicked.", evidenceWho:"A coding task", q:"Which prompt helps you learn and test the result?",
+        options:[["Build the whole app for me",false],["Write any code",false],["Explain how a click event works, give one hint, and show how I can test the colour change",true]],
+        right:"Good. You have a specific goal, a learning constraint and a test. You can apply the suggestion yourself.",
+        wrong:"A clear request should help you understand the change and how to verify it."},
+      {type:"recap", h:"Your prompt builder kit", points:["Think about the goal before asking for help","Use context and concrete details, not real secrets","Check the response against your requirements","Improve only what needs to change","Ask for hints and explanations so you learn to do it yourself"]},
+      {type:"reflect", q:"Can you explain how to improve an unclear prompt?", options:["I can explain it","I need another practice example","Something is still fuzzy"]}
+    ]
+  };
+
+  var M6 = {
+    id:"m6", world:2, title:"Catch the AI Making Mistakes",
+    blurb:"Investigate confident answers, spot errors and choose trustworthy evidence.",
+    minutes:14, xp:50, badge:"ai-detective",
+    outro:"You can question AI and verify answers. Next, you’ll start building your first web page!",
+    summary:"How to identify incorrect or unsupported AI claims, check against trustworthy evidence, correct errors, and recognise unfair or unreliable suggestions.",
+    parentPrompt:"Ask your child to show one wrong claim from the mission, explain what evidence corrected it, and tell you why confident wording does not prove a fact.",
+    beats:[
+      {type:"intro", kobo:"Detective time! An AI can give a confident answer that is wrong. Every answer you see here is a hand-written practice example. You’ll use evidence to decide what to believe.", start:"Open the case"},
+      {type:"teach", h:"Three detective questions", rows:[["❓","What is the claim?","Find the exact fact being stated."],["📚","What is the evidence?","Look at a trusted reference or check it yourself."],["✅","What can we conclude?","Accept, correct, or say you are not sure yet."]]},
+      {type:"choose", title:"Case 1: the planet", evidence:"Pretend AI answer: “The Sun is a planet.”<br>Reference card: The Sun is a star. Earth is a planet.", evidenceWho:"Practice answer + science reference", q:"What does the reference tell you?",
+        options:[["The Sun is a planet",false],["The Sun is a star, so the AI answer is wrong",true],["Both statements must be true",false]],
+        right:"Correct. You can explain the error using evidence: the Sun is a star.",
+        wrong:"Compare the exact claim with the reference card."},
+      {type:"choose", title:"Case 2: the total", evidence:"Pretend AI answer: “Three bags with four oranges each contain 14 oranges.”<br>🍊🍊🍊🍊 &nbsp; 🍊🍊🍊🍊 &nbsp; 🍊🍊🍊🍊", evidenceWho:"Practice answer + countable evidence", q:"What is the correct total?",
+        options:[["14",false],["8",false],["12",true]],
+        right:"Exactly — 4 + 4 + 4 = 12. Sometimes you can verify a claim by doing the calculation yourself.",
+        wrong:"Count the groups or multiply 3 by 4."},
+      {type:"choose", title:"Case 3: an answer with no proof", evidence:"Pretend AI answer: “A secret study proves that playing one game makes everyone a genius.” No study name or evidence is given.", evidenceWho:"Practice answer", q:"What can you conclude right now?",
+        options:[["The claim is unverified; ask for a trustworthy source and check it",true],["It must be true because it sounds exciting",false],["Every study is always wrong",false]],
+        right:"Great. You do not have to decide whether it is true or false without evidence. It is okay to say you are not sure.",
+        wrong:"An exciting or confident claim is not evidence."},
+      {type:"sort", h:"Choose evidence for a claim", a:"🔍 Useful evidence", b:"⚠️ Not proof on its own",
+        items:[["A calculation you checked yourself","a"],["A confident AI answer","b"],["A relevant official reference you checked","a"],["A popular comment with no source","b"],["An observation you can repeat","a"],["A screenshot with no context","b"]],
+        done:"Good detectives check relevant evidence and can explain why it supports or contradicts a claim."},
+      {type:"choose", title:"A fair answer", evidence:"Pretend AI answer: “Only boys can learn to code.”", evidenceWho:"Practice example of an unfair claim", q:"What is a fair response?",
+        options:[["Believe it because the AI said it",false],["Reject the stereotype: any child can learn to code with practice and support",true],["Stop trying to learn",false]],
+        right:"Yes. AI can repeat unfair patterns. Nobody should be excluded from learning because of who they are.",
+        wrong:"An unfair stereotype is not a fact about a person's abilities."},
+      {type:"choose", ages:["creator","builder"], title:"Case 4: a changing fact", evidence:"Pretend AI answer: “The library is open today.” An old poster lists opening hours from last year.", evidenceWho:"Practice answer + old poster", q:"What should you check?",
+        options:[["The latest official opening hours, or ask a trusted grown-up to help confirm",true],["Only the old poster",false],["Believe the AI without checking",false]],
+        right:"Correct. For information that changes, use current evidence.",
+        wrong:"Old information might no longer be accurate."},
+      {type:"choose", ages:["builder"], title:"Case 5: verify generated code", evidence:"A pretend AI says: “This code handles every input.” It has not been tested with an empty value or an unexpected type.", evidenceWho:"Practice code review", q:"What should you do before relying on it?",
+        options:[["Ship it because the explanation is detailed",false],["Delete every test",false],["Read the code and test normal and unexpected inputs; fix what fails",true]],
+        right:"Exactly. Code claims need evidence. Passing one happy-path example does not prove every input works.",
+        wrong:"Confidence is not a substitute for reading and testing."},
+      {type:"recap", h:"Your AI detective kit", points:["Identify the claim and check relevant evidence","A confident AI answer can be wrong or unsupported","Correct the mistake in your own words","Question unfair stereotypes and ask a grown-up about upsetting content","If you can’t verify something, say so — do not pass it on as fact"]},
+      {type:"reflect", q:"How will you check an AI answer next time?", options:["I will look for evidence","I will check it myself when I can","Something is still fuzzy"]}
+    ]
+  };
+
+  var MISSIONS = { m1:M1, m2:M2, m3:M3, m4:M4, m5:M5, m6:M6 };
+  var ORDER = ["m1","m2","m3","m4","m5","m6"];
   function badgeById(id){ for(var i=0;i<BADGES.length;i++){ if(BADGES[i].id===id) return BADGES[i]; } return null; }
+  function missionDone(id){
+    var state = S.missions[id];
+    return !!(state && (state.status === "done" || state.everDone));
+  }
+  // Existing devices may have finished the previous release before its new
+  // successor existed. Unlock without replacing any saved learner state.
+  function reconcileUnlocks(){
+    var changed = false;
+    for(var i=1;i<ORDER.length;i++){
+      var id = ORDER[i], state = S.missions[id];
+      if(missionDone(ORDER[i-1]) && (!state || state.status === "locked")){
+        S.missions[id] = {status:"available", beat:0}; changed = true;
+      }
+    }
+    if(changed) save();
+  }
+  reconcileUnlocks();
   function nextMissionId(){
     for(var i=0;i<ORDER.length;i++){
       var st = S.missions[ORDER[i]] && S.missions[ORDER[i]].status;
-      if(st === "available" || st === "in_progress") return ORDER[i];
+      if(!missionDone(ORDER[i]) && (st === "available" || st === "in_progress")) return ORDER[i];
     }
     return null;
   }
@@ -839,8 +987,8 @@
   /* ---------------- home ---------------- */
   function renderHome(){
     touchStreak();
-    var doneCount = W1_MISSIONS.filter(function(m){ return S.missions[m.id] && S.missions[m.id].status === "done"; }).length;
-    var anyDone = ORDER.some(function(id){ return S.missions[id] && S.missions[id].status === "done"; });
+    var doneCount = W1_MISSIONS.filter(function(m){ return missionDone(m.id); }).length;
+    var anyDone = ORDER.some(missionDone);
     var nid = nextMissionId();
 
     var nextCard, greeting;
@@ -870,7 +1018,7 @@
       + nextCard
       + '<div class="panel"><h3>🗺️ Your journey</h3><div class="track">'
         + WORLDS.map(function(w,k){
-            var cls = k===0 ? (doneCount>=W1_MISSIONS.length?"done":"now") : "";
+            var cls = k===0 ? (doneCount>=W1_MISSIONS.length?"done":"now") : (k===1 && doneCount>=W1_MISSIONS.length ? (W2_MISSIONS.every(function(m){return missionDone(m.id);})?"done":"now") : "");
             return '<div class="world '+cls+'"><div class="orb">'+w.e+'</div><small>'+w.label+'</small></div>';
           }).join("")
         + '</div></div>'
@@ -888,12 +1036,13 @@
   var MP = null; // { mission, beats:[activeBeats], idx }
 
   function startMission(id){
-    var m = MISSIONS[id]; if(!m) return;
-    var beats = m.beats.filter(function(b){ return !(b.basic && knows()); });
-    var saved = S.missions[id] || {};
+    var m = MISSIONS[id], saved = S.missions[id];
+    if(!m || !saved || !["available","in_progress","done"].includes(saved.status)) return;
+    var ageBeats = m.beats.filter(function(b){ return !b.ages || b.ages.indexOf(S.profile.ageBand) !== -1; });
+    var beats = ageBeats.filter(function(b){ return !(b.basic && knows()); });
     var idx = (saved.status === "in_progress" && saved.beat < beats.length) ? saved.beat : 0;
-    MP = { mission:m, beats:beats, idx:idx, skipped: (beats.length !== m.beats.length) };
-    S.missions[id] = { status:"in_progress", beat:idx, everDone: !!saved.everDone }; save();
+    MP = { mission:m, beats:beats, idx:idx, skipped: (beats.length !== ageBeats.length) };
+    S.missions[id] = { status:"in_progress", beat:idx, everDone: missionDone(id) }; save();
     go("mission");
   }
   function mpAdvance(){
@@ -1125,7 +1274,7 @@
     reflect:function(host, b){
       host.innerHTML = '<h2 tabindex="-1">One last thing</h2><p class="sub" style="margin-top:8px">'+b.q+'</p>'
         + '<div class="opts">' + b.options.map(function(o,k){
-            return '<button class="opt" data-k="'+k+'">'+o[0]+'</button>'; }).join("") + '</div>'
+            return '<button class="opt" data-k="'+k+'">'+esc(o)+'</button>'; }).join("") + '</div>'
         + '<div id="rx"></div><div class="grow"></div><div id="af"></div>';
       each(".opt", function(btn){
         btn.onclick = function(){
@@ -1134,7 +1283,7 @@
           var idx = +btn.dataset.k;
           var fuzzy = idx === b.options.length - 1;
           document.getElementById("rx").innerHTML = fuzzy
-            ? '<div class="feedback"><b>That’s completely okay.</b> What’s still fuzzy? (Kobo keeps this to make the mission better.)<br>'
+            ? '<div class="feedback"><b>That’s completely okay.</b> What’s still fuzzy? This note stays on this device. Don’t include personal details.<br>'
               + '<input class="field" id="rnote" style="margin-top:10px" maxlength="140" placeholder="Type here…"></div>'
             : '<div class="feedback ok">Love that. See you tomorrow, '+esc(name())+'.</div>';
           document.getElementById("af").innerHTML = primary("Finish mission 🎉","go");
@@ -1153,6 +1302,7 @@
     var prev = S.missions[m.id] || {};
     var everDone = prev.status === "done" || prev.everDone;
     S.missions[m.id] = { status:"done", beat: MP.beats.length, everDone:true };
+    MP.earned = !everDone;
     if(!everDone){
       S.xp += m.xp;
       if(m.badge && S.badges.indexOf(m.badge) === -1) S.badges.push(m.badge);
@@ -1174,7 +1324,7 @@
       + '<div style="margin-bottom:4px">'+kobo("cheer")+'</div>'
       + '<div class="badge">'+(bd ? bd.e : "🏅")+'</div>'
       + '<h1>Mission complete!</h1>'
-      + '<p class="xpgain">+'+m.xp+' XP · Badge earned: '+(bd ? bd.name : "")+'</p>'
+      + '<p class="xpgain">'+(MP && MP.earned === false ? "Already earned · Replay complete" : "+"+m.xp+" XP · Badge earned: "+(bd ? bd.name : ""))+'</p>'
       + '<p class="sub" style="margin-top:6px;max-width:300px">'+(m.outro || "")+'</p>'
       + '<div class="actions" style="max-width:280px;width:100%">'
       + '<button class="btn go" id="cHome">Back to home</button>'
@@ -1199,21 +1349,23 @@
 
   /* ---------------- journey / builds / badges ---------------- */
   function renderJourney(){
-    var doneCount = W1_MISSIONS.filter(function(m){ return S.missions[m.id] && S.missions[m.id].status === "done"; }).length;
+    function worldPanel(title, description, missions){
+      return '<div class="panel"><h3>'+title+'</h3>'
+        + '<p class="sub" style="margin:-4px 0 12px">'+description+'</p><div class="mlist">'
+        + missions.map(function(m){
+            var st = S.missions[m.id] && S.missions[m.id].status;
+            var open = st === "available" || st === "in_progress" || st === "done";
+            var label = missionDone(m.id) ? "✓ Done" : (st === "in_progress" ? "In progress" : (st === "available" ? "Ready" : "🔒 Locked"));
+            return '<div class="mitem '+(open?"open":"")+'" data-m="'+(open?m.id:"")+'">'
+              + '<span class="n">'+m.n+'</span><b>'+m.title+'</b><span class="st">'+label+'</span></div>';
+          }).join("")+'</div></div>';
+    }
     frame.innerHTML = '<div class="view"><h1>🗺️ Your journey</h1>'
-      + '<div class="panel"><h3>🌍 World 1 · Digital</h3>'
-      + '<p class="sub" style="margin:-4px 0 12px">Understand the digital world around you.</p><div class="mlist">'
-      + W1_MISSIONS.map(function(m){
-          var st = S.missions[m.id] && S.missions[m.id].status;
-          var open = st === "available" || st === "in_progress" || st === "done";
-          var label = st === "done" ? "✓ Done" : (st === "in_progress" ? "In progress" : (st === "available" ? "Ready" : "🔒 Locked"));
-          return '<div class="mitem '+(open?"open":"")+'" data-m="'+(st?m.id:"")+'">'
-            + '<span class="n">'+m.n+'</span><b>'+m.title+'</b><span class="st">'+label+'</span></div>';
-        }).join("")
-      + '</div></div>'
+      + worldPanel("🌍 World 1 · Digital", "Understand the digital world around you.", W1_MISSIONS)
+      + worldPanel("🤖 World 2 · AI", "Practise using AI thoughtfully and checking its answers.", W2_MISSIONS)
       + '<div class="panel"><h3>🔒 Coming next</h3><div class="track">'
-      + WORLDS.slice(1).map(function(w){ return '<div class="world"><div class="orb">'+w.e+'</div><small>'+w.label+'</small></div>'; }).join("")
-      + '</div><p class="fhint" style="margin-top:10px">Finish World 1 to open World 2.</p></div></div>';
+      + WORLDS.slice(2).map(function(w){ return '<div class="world"><div class="orb">'+w.e+'</div><small>'+w.label+'</small></div>'; }).join("")
+      + '</div><p class="fhint" style="margin-top:10px">Build your first web page in Mission 7 — coming in the next update.</p></div></div>';
     each("[data-m]", function(el){
       if(!el.dataset.m) return;
       el.style.cursor = "pointer";
@@ -1225,7 +1377,7 @@
     frame.innerHTML = '<div class="view"><h1>🛠️ My builds</h1>'
       + '<div class="panel"><div class="empty"><span class="box">🧱</span>'
       + '<span>You haven’t built anything yet. Your first real web page comes in <b>Mission 7</b> — and everything you make lives here, for keeps.</span></div></div>'
-      + '<p class="fhint">Missions 1–4 are about understanding how things work. Building starts after that.</p></div>';
+      + '<p class="fhint">Missions 1–6 are about understanding technology and using AI thoughtfully. Building starts in Mission 7.</p></div>';
   }
 
   function renderBadges(){
@@ -1240,7 +1392,7 @@
 
   /* ---------------- grown-up sheet ---------------- */
   function openGrownup(){
-    var doneMs = ORDER.filter(function(id){ return S.missions[id] && S.missions[id].status === "done"; }).map(function(id){ return MISSIONS[id]; });
+    var doneMs = ORDER.filter(missionDone).map(function(id){ return MISSIONS[id]; });
     var body;
     if(doneMs.length){
       var refl = S.reflections.slice(-1)[0];
@@ -1259,7 +1411,7 @@
       body = '<p>BuildUp teaches children how technology works, how to use AI wisely, and how to build things themselves — starting from the basics.</p><ul>'
         + '<li><span>🔒</span><span>No messaging strangers, no public profiles. Not now, not later.</span></li>'
         + '<li><span>🧒</span><span>We keep a first name only, on this device. No email, location or photo.</span></li>'
-        + '<li><span>🤖</span><span>No AI in this version. When it arrives it will be guided by each mission — hints, never finished answers.</span></li>'
+        + '<li><span>🤖</span><span>No AI in this version. The AI literacy lessons use written practice examples, not a chatbot. No prompts are sent anywhere.</span></li>'
         + '<li><span>📴</span><span>Designed to work offline on low-cost phones.</span></li>'
         + '<li><span>👀</span><span>You’ll get a plain-language weekly summary of what your child made and learned.</span></li></ul>';
       document.getElementById("shTitle").textContent = "For grown-ups";
