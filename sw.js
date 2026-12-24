@@ -2,7 +2,7 @@
    Precaches the app shell so it opens instantly and works offline
    after the first visit. Bump CACHE when you deploy a new version. */
 
-const CACHE = "buildup-v2";
+const CACHE = "buildup-v3";
 
 const SHELL = [
   "./",

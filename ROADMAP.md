@@ -1,7 +1,8 @@
 # Roadmap
 
 ## Next
-- [ ] More missions beyond the first three
+- [x] Missions 4–6: safe offline AI literacy, prompting and verification
+- [ ] Missions 7–10: build a web page, debug, ask for hints, independent project
 - [ ] Self-host the fonts by default so the first load works offline
 - [ ] Playtest with children in different age groups, then adjust the calibration check
 

@@ -1,9 +1,9 @@
 # BuildUp
 
 Learn how technology works by making real things — a gentle, offline-friendly tech
-playground for kids (ages 7–17). **Phase 1 prototype:** shortened onboarding with a
-calibration check, a Home screen, a reusable mission-player, and three playable
-missions. No accounts, no AI, no network required after the first load. All progress
+playground for kids (ages 7–17). **Phase 2 prototype:** shortened onboarding with a
+calibration check, a Home screen, a reusable mission-player, and six playable
+missions. AI literacy uses scripted examples, not a live AI model. No accounts, no live AI, no network required after the first load. All progress
 lives in the browser on the device (`localStorage`).
 
 **Who it's for:** children aged 7–17 who want to find out how technology works, and the
@@ -19,6 +19,19 @@ you self-host them with `npm run fonts`.
 
 See [ROADMAP.md](./ROADMAP.md) for what's next.
 
+## Current learning journey
+
+1. Meet Your Digital World
+2. Become an Internet Detective
+3. Protect Your Secret
+4. Meet Your AI Robot
+5. Teach AI What You Want
+6. Catch the AI Making Mistakes
+
+Missions 4–6 include common safety and critical-thinking exercises for all ages, additional examples for ages 11–17, and more technical examples for ages 14–17. All examples are written in advance; no prompts or answers are sent to an AI service. A returning learner who completed Mission 3 gets Mission 4 unlocked automatically, keeping the existing local progress key, profile, XP and badges.
+
+The next release will introduce hands-on web projects (Missions 7–10).
+
 ```
 index.html              the whole app (hand-authored HTML/CSS/JS, no build step)
 manifest.webmanifest    PWA manifest — installable to a phone home screen
@@ -28,7 +41,7 @@ _headers                Cloudflare Pages caching + security headers
 robots.txt              disallow indexing while in private playtest
 scripts/make-icons.sh   SVG -> PNG icons (iOS + older Android)
 scripts/fetch-fonts.sh  optional: self-host the fonts for first-load-offline
-test/e2e.js             94-check end-to-end test (jsdom)
+test/e2e.js             end-to-end tests (jsdom), including existing learner upgrades
 ```
 
 ## Run locally
